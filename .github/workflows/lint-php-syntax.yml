@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 [ernolf] Raphael Gradenwitz <raphael.gradenwitz@googlemail.com>
 # SPDX-License-Identifier: MIT
 #
-# Generic PHP syntax check: php -l over every tracked PHP file.
+# Generic PHP syntax check: php -l over the tracked PHP files outside a
+# dependency tree.
 # https://github.com/ernolf/ncmake
 #
 # The Nextcloud template lint-php.yml cannot run outside a Nextcloud app: it
@@ -178,11 +179,15 @@ jobs:
           # parse, and xargs stops at a command that exits with 255, so a call
           # that fails exits with 1: xargs goes on to the next file and the step
           # still fails at the end.
-          if [ -z "$(git ls-files '*.php' '*.phtml')" ]; then
+          # A dependency tree is left out, as make php-compat of ncmake checks
+          # what of it ships, and so is a path with {{, the template of a
+          # generator.
+          files=('*.php' '*.phtml' ':(exclude,glob)**/vendor/**' ':(exclude,glob)**/node_modules/**' ':(exclude)*{{*')
+          if [ -z "$(git ls-files -- "${files[@]}")" ]; then
             echo "No PHP files in this repository; nothing to check."
             exit 0
           fi
-          git ls-files -z '*.php' '*.phtml' | xargs -0 -r -n 1 -P 4 sh -c "php -d memory_limit=-1 -l \"\$1\" || exit 1" php-lint
+          git ls-files -z -- "${files[@]}" | xargs -0 -r -n 1 -P 4 sh -c "php -d memory_limit=-1 -l \"\$1\" || exit 1" php-lint
 
   summary:
     name: php-lint-summary
