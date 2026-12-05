@@ -355,15 +355,17 @@ node_up() {
 # Does the content differ from ${node}? 0 = in sync, 1 = differs. Uses rsync's
 # dry-run itemiser with --checksum (so a mere mtime change does not count) and
 # ignores pure attribute / directory lines (starting with '.') — only real
-# content changes remain.
+# content changes remain. grep reads rsync through a process substitution: in a
+# pipeline, grep -q quitting at the first line can kill rsync with SIGPIPE, and
+# pipefail then turns the match into a failure.
 node_in_sync() {
     local node="$1" f=""
-    if rsync -nic -a --delete --exclude='listen.conf' \
-            "${DNSMASQ_D}/" "root@${node}:${DNSMASQ_D}/" 2>/dev/null | grep -qvE '^\.'; then
+    if grep -qvE '^\.' < <(rsync -nic -a --delete --exclude='listen.conf' \
+            "${DNSMASQ_D}/" "root@${node}:${DNSMASQ_D}/" 2>/dev/null); then
         return 1
     fi
     for f in "${DEFAULT_FILE}" "${NODES_FILE}" /usr/local/sbin/dcm-cli; do
-        if rsync -nic -a "${f}" "root@${node}:${f}" 2>/dev/null | grep -qvE '^\.'; then
+        if grep -qvE '^\.' < <(rsync -nic -a "${f}" "root@${node}:${f}" 2>/dev/null); then
             return 1
         fi
     done
@@ -493,7 +495,7 @@ cmd_diff() {
                      "${DNSMASQ_D}/" "root@${node}:${DNSMASQ_D}/" 2>/dev/null \
                   | grep -vE '^\.' | awk '{print $NF}')
         for f in "${DEFAULT_FILE}" "${NODES_FILE}" /usr/local/sbin/dcm-cli; do
-            rsync -nic -a "${f}" "root@${node}:${f}" 2>/dev/null | grep -qvE '^\.' && { echo "  ${f}"; any=1; }
+            grep -qvE '^\.' < <(rsync -nic -a "${f}" "root@${node}:${f}" 2>/dev/null) && { echo "  ${f}"; any=1; }
         done
         [[ "${any}" -eq 0 ]] && echo "  in sync"
         echo
