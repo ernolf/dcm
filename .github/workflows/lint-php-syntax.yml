@@ -46,6 +46,10 @@ env:
   # Oldest and newest version to check when a repository that is no app
   # states nothing.
   PHP_VERSIONS_DEFAULT: "8.2 8.4"
+  # Every download of the job runs through this script of ncmake, on its terms:
+  # RETRY_MAX tries, RETRY_PAUSE seconds apart. curl fetches the script on the
+  # same terms, 30 tries 10 seconds apart, whatever failed.
+  NCMAKE_RETRY: https://raw.githubusercontent.com/ernolf/ncmake/main/lib/retry.sh
 
 jobs:
   versions:
@@ -58,6 +62,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Fetch the retry script
+        run: curl -fsSL --retry 29 --retry-delay 10 --retry-all-errors -o "$RUNNER_TEMP/retry.sh" "$NCMAKE_RETRY"
 
       - name: Resolve the version matrix
         id: resolve
@@ -77,24 +84,28 @@ jobs:
           import json
           import os
           import re
+          import subprocess
           import sys
-          import urllib.request
           import xml.etree.ElementTree as ET
 
           SERVER = 'https://raw.githubusercontent.com/nextcloud/server'
           SCHEDULE = 'https://raw.githubusercontent.com/wiki/nextcloud/server/Maintenance-and-Release-Schedule.md'
+          RETRY = os.path.join(os.environ['RUNNER_TEMP'], 'retry.sh')
           # The newest end-of-life major when the schedule cannot be read.
           EOL_FALLBACK = '32'
 
           def split(value):
               return [v for v in re.split(r'[,;\s]+', value.strip()) if v]
 
+          # A 404 is an answer: the page or the stable branch is not there. Any
+          # other failure the retry script of ncmake repeats, and its last one
+          # ends the job instead of reading as a missing page.
           def fetch(url):
-              try:
-                  with urllib.request.urlopen(url, timeout=30) as r:
-                      return r.read().decode('utf-8')
-              except OSError:
-                  return None
+              p = subprocess.run(['sh', RETRY, '--missing-ok', 'curl', '-fsSL', url],
+                                 stdout=subprocess.PIPE, text=True, encoding='utf-8')
+              if p.returncode != 0:
+                  sys.exit(p.returncode)
+              return p.stdout or None
 
           def info(path, attr):
               e = ET.parse('appinfo/info.xml').getroot().find(path)
