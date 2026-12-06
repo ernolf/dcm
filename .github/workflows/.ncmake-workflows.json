@@ -14,6 +14,16 @@
     "sha": "c85035df1790e19326da69f0fef0345e8c50f585",
     "source": "ncmake"
   },
+  "lint-actions.yml": {
+    "hash": "3eb3f9b51012d60850709008d23eec2d1ab4c17c7589d828e3249d7a65955806",
+    "sha": "a82f52ef72740cf6134ab3cb9a4226fdf56c37c0",
+    "source": "ncmake"
+  },
+  "lint-markdown.yml": {
+    "hash": "62a43447d84e3b6810547bce9f459e9e261abbe92766121964a963515060c7c0",
+    "sha": "77db0e822a1e99ebf3db53609e05b8668f55ab18",
+    "source": "ncmake"
+  },
   "lint-php-syntax.yml": {
     "hash": "0d250ee2a008ee9fc96a6c491e1d3dda932291857277a10c02a91edbebe4c504",
     "sha": "5e4cb78a65d74f7d7c1511c085bca696af39733c",
@@ -24,14 +34,24 @@
     "sha": "8c8c8da479e35725351d47746a5206f470a61235",
     "source": "ncmake"
   },
+  "lint-web.yml": {
+    "hash": "a019ea3a060eb64d208ecd0038072cdfb50e35b794d5e981c6bf1091053d78d0",
+    "sha": "5c2433b7eb450b390921994b4b2febd48d8228f4",
+    "source": "ncmake"
+  },
+  "lint-yaml.yml": {
+    "hash": "3b962c85b87e6cb8bb4a3fcac1a55cdeb843861327ebd00b8172891e64e0007d",
+    "sha": "8c0e719d3e84f9eb591c7651ce72645fd85f8988",
+    "source": "ncmake"
+  },
   "reuse.yml": {
     "hash": "277bfa7fa3226c846b69c3bd1761d7c329be844bd8d39c0504fc817bb55da131",
     "sha": "b3248a5f6e6f881a06686f8c7f5e4ffe722b12ab",
     "source": "nextcloud"
   },
   "workflow-updater.yml": {
-    "hash": "1c15731b998a5595779e76596546326543ccc9e9d549f1097513284c0fcae8a5",
-    "sha": "1776813904581e87d486eca748ebc5f13f6e91de",
+    "hash": "6151b05c1f7c17431353afc15a984a5ccae7c7150bac510dc087ebe7dcf8567e",
+    "sha": "43597ad5a4ff1d3521eda857e89b976e72f36610",
     "source": "ncmake"
   }
 }
